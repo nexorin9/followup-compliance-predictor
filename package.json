@@ -1,0 +1,36 @@
+{
+  "name": "followup-compliance-predictor",
+  "version": "1.0.0",
+  "description": "出院随访依从性预测与失访风险分层系统 — 用 LightGBM 对出院患者进行失访风险二分类预测，输出高风险失访患者清单和分层预警报表，辅助随访管理部门主动干预。",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "cli": "ts-node cli/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "hospital",
+    "healthcare",
+    "patient-followup",
+    "risk-prediction",
+    "lightgbm",
+    "medical-informatics",
+    "cli-tool",
+    "typescript"
+  ],
+  "author": "ChaosForge",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "chalk": "^5.6.2",
+    "commander": "^14.0.3",
+    "figlet": "^1.11.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  }
+}

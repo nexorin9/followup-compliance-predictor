@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出院患者失访风险预测报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #e8ecf1;
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 20px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .summary-card.high-risk {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .summary-card.medium-risk {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #333;
+        }
+
+        .summary-card.low-risk {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .summary-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            font-size: 20px;
+            border-left: 4px solid #3498db;
+            padding-left: 12px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .chart-container svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .risk-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .risk-table th {
+            background: #34495e;
+            color: #fff;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .risk-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .risk-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .risk-table .high {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .risk-table .medium {
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        .risk-table .low {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .patient-id {
+            font-family: "Consolas", "Monaco", monospace;
+            color: #3498db;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+            color: #95a5a6;
+            font-size: 12px;
+        }
+
+        .dept-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .dept-item {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dept-item .name {
+            color: #2c3e50;
+        }
+
+        .dept-item .count {
+            background: #e74c3c;
+            color: #fff;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .metric-box .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .metric-box .label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .info-box {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .info-box.warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        .info-box.danger {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>出院患者失访风险预测报告</h1>
+            <p class="subtitle">生成时间：{{ report_date }} | 参考日期：{{ reference_date }}</p>
+        </div>
+
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="number">{{ summary.total }}</div>
+                <div class="label">总患者数</div>
+            </div>
+            <div class="summary-card high-risk">
+                <div class="number">{{ summary.high_risk_count }}</div>
+                <div class="label">高风险患者 ({{ summary.high_risk_ratio }}%)</div>
+            </div>
+            <div class="summary-card medium-risk">
+                <div class="number">{{ summary.medium_risk_count }}</div>
+                <div class="label">中风险患者 ({{ summary.medium_risk_ratio }}%)</div>
+            </div>
+            <div class="summary-card low-risk">
+                <div class="number">{{ summary.low_risk_count }}</div>
+                <div class="label">低风险患者 ({{ summary.low_risk_ratio }}%)</div>
+            </div>
+        </div>
+
+        {% if metrics %}
+        <div class="section">
+            <h2>模型评估指标</h2>
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="value">{{ "%.4f"|format(metrics.auc) }}</div>
+                    <div class="label">AUC</div>
+                </div>
+                <div class="metric-box">
+                    <div class="value">{{ "%.4f"|format(metrics.accuracy) }}</div>
+                    <div class="label">准确率</div>
+                </div>
+                <div class="metric-box">
+                    <div class="value">{{ "%.4f"|format(metrics.f1) }}</div>
+                    <div class="label">F1 分数</div>
+                </div>
+                <div class="metric-box">
+                    <div class="value">{{ "%.4f"|format(metrics.precision) }}</div>
+                    <div class="label">精确率</div>
+                </div>
+                <div class="metric-box">
+                    <div class="value">{{ "%.4f"|format(metrics.recall) }}</div>
+                    <div class="label">召回率</div>
+                </div>
+                <div class="metric-box">
+                    <div class="value">{{ "%.4f"|format(metrics.specificity) }}</div>
+                    <div class="label">特异度</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="section">
+            <h2>风险分布概况</h2>
+            {% if charts %}
+            <div class="chart-container">
+                {% if charts.risk_distribution %}
+                <div style="display:inline-block; margin: 10px;">
+                    <h3 style="color:#666; font-size:14px; margin-bottom:10px;">风险分层分布</h3>
+                    <img src="{{ charts.risk_distribution }}" alt="风险分布饼图" style="max-width:350px;">
+                </div>
+                {% endif %}
+                {% if charts.feature_importance %}
+                <div style="display:inline-block; margin: 10px;">
+                    <h3 style="color:#666; font-size:14px; margin-bottom:10px;">特征重要性 (Top 15)</h3>
+                    <img src="{{ charts.feature_importance }}" alt="特征重要性图" style="max-width:450px;">
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if summary.high_risk_by_dept %}
+            <h3 style="color:#666; font-size:16px; margin: 20px 0 10px 0;">高风险患者科室分布（Top 10）</h3>
+            <div class="dept-summary">
+                {% for dept, count in summary.high_risk_by_dept.items() %}
+                <div class="dept-item">
+                    <span class="name">{{ dept }}</span>
+                    <span class="count">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if feature_importance and feature_importance|length > 0 %}
+        <div class="section">
+            <h2>特征重要性排名</h2>
+            <table class="risk-table">
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>特征名称</th>
+                        <th>重要性得分</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in feature_importance[:15] %}
+                    <tr>
+                        <td>{{ item.rank }}</td>
+                        <td>{{ item.feature }}</td>
+                        <td>{{ "%.4f"|format(item.importance) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        {% if high_risk_patients and high_risk_patients|length > 0 %}
+        <div class="section">
+            <h2>高风险患者清单（Top 50）</h2>
+            <div class="info-box warning">
+                以下患者失访风险较高，建议优先安排随访
+            </div>
+            <table class="risk-table">
+                <thead>
+                    <tr>
+                        <th>患者ID</th>
+                        <th>年龄</th>
+                        <th>性别</th>
+                        <th>科室</th>
+                        <th>住院天数</th>
+                        <th>总费用</th>
+                        <th>风险评分</th>
+                        <th>风险等级</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in high_risk_patients[:50] %}
+                    <tr>
+                        <td class="patient-id">{{ patient.patient_id }}</td>
+                        <td>{{ patient.age }}</td>
+                        <td>{{ patient.gender }}</td>
+                        <td>{{ patient.discharge_dept }}</td>
+                        <td>{{ patient.los }}</td>
+                        <td>{{ "%.2f"|format(patient.total_cost) }}</td>
+                        <td>{{ "%.4f"|format(patient.risk_score) }}</td>
+                        <td class="high">{{ patient.risk_level|upper }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        {% if optimal_threshold %}
+        <div class="section">
+            <h2>风险分层阈值说明</h2>
+            <div class="info-box">
+                <p><strong>高风险阈值：</strong>≥ {{ "%.2f"|format(optimal_threshold.high) }} （失访概率高于此值视为高风险）</p>
+                <p style="margin-top:8px;"><strong>中风险阈值：</strong>≥ {{ "%.2f"|format(optimal_threshold.medium) }} （失访概率高于此值视为中风险）</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            <p>本报告由「出院随访依从性预测系统」自动生成</p>
+            <p>仅供内部管理参考，不作为临床诊断依据</p>
+        </div>
+    </div>
+</body>
+</html>

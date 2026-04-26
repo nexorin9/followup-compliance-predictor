@@ -1,0 +1,62 @@
+[
+  {
+    "patient_id": "P001",
+    "Age": 45,
+    "Gender": "男",
+    "Diagnosis": "肺炎",
+    "Procedure_Count": 1,
+    "Los": 7,
+    "Total_Cost": 15000.00,
+    "Drug_Cost_Ratio": 0.35,
+    "ICU_Flag": "否",
+    "Discharge_Dept": "呼吸内科"
+  },
+  {
+    "patient_id": "P002",
+    "Age": 62,
+    "Gender": "女",
+    "Diagnosis": "冠心病",
+    "Procedure_Count": 2,
+    "Los": 12,
+    "Total_Cost": 38000.00,
+    "Drug_Cost_Ratio": 0.45,
+    "ICU_Flag": "是",
+    "Discharge_Dept": "心内科"
+  },
+  {
+    "patient_id": "P003",
+    "Age": 38,
+    "Gender": "男",
+    "Diagnosis": "阑尾炎",
+    "Procedure_Count": 0,
+    "Los": 3,
+    "Total_Cost": 8000.00,
+    "Drug_Cost_Ratio": 0.28,
+    "ICU_Flag": "否",
+    "Discharge_Dept": "普通外科"
+  },
+  {
+    "patient_id": "P004",
+    "Age": 71,
+    "Gender": "女",
+    "Diagnosis": "糖尿病",
+    "Procedure_Count": 1,
+    "Los": 10,
+    "Total_Cost": 22000.00,
+    "Drug_Cost_Ratio": 0.52,
+    "ICU_Flag": "否",
+    "Discharge_Dept": "内分泌科"
+  },
+  {
+    "patient_id": "P005",
+    "Age": 55,
+    "Gender": "男",
+    "Diagnosis": "肺癌",
+    "Procedure_Count": 3,
+    "Los": 21,
+    "Total_Cost": 65000.00,
+    "Drug_Cost_Ratio": 0.61,
+    "ICU_Flag": "是",
+    "Discharge_Dept": "肿瘤科"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "objective": "binary",
+  "metric": "auc",
+  "boosting_type": "gbdt",
+  "num_leaves": 31,
+  "min_child_samples": 20,
+  "subsample": 0.8,
+  "colsample_bytree": 0.8,
+  "reg_alpha": 0.1,
+  "reg_lambda": 0.1,
+  "max_depth": 3,
+  "n_estimators": 100,
+  "learning_rate": 0.01
+}
